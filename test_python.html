@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>اختبار بايثون مع السكور</title>
+
+<style>
+    body {
+        font-family: "Cairo", sans-serif;
+        background: #eef2ff;
+        margin: 0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+    }
+    .box {
+        background: white;
+        width: 90%;
+        max-width: 650px;
+        padding: 25px;
+        border-radius: 20px;
+        box-shadow: 0 0 20px #0002;
+    }
+    h2 {
+        text-align: center;
+        margin-bottom: 10px;
+    }
+    #score {
+        font-size: 20px;
+        background: #f7f9ff;
+        padding: 10px;
+        border-radius: 10px;
+        text-align: center;
+        margin-bottom: 15px;
+        border: 1px solid #dce3ff;
+    }
+    .question {
+        font-size: 20px;
+        font-weight: bold;
+        margin-bottom: 15px;
+    }
+    .option {
+        background: #eef2ff;
+        padding: 12px;
+        border-radius: 10px;
+        margin-bottom: 10px;
+        cursor: pointer;
+        transition: 0.3s;
+    }
+    .option:hover {
+        background: #dce3ff;
+    }
+    #feedback {
+        font-size: 20px;
+        text-align: center;
+        padding: 10px;
+        margin-top: 15px;
+        display: none;
+        border-radius: 10px;
+        font-weight: bold;
+    }
+    #nextBtn {
+        width: 100%;
+        padding: 12px;
+        background: #4a64ff;
+        color: white;
+        border: none;
+        border-radius: 10px;
+        font-size: 18px;
+        margin-top: 15px;
+        cursor: pointer;
+        display: none;
+    }
+    #result {
+        display: none;
+        padding: 20px;
+        background: #d4ffd6;
+        border-radius: 15px;
+        font-size: 22px;
+        text-align: center;
+        margin-top: 20px;
+    }
+</style>
+
+</head>
+<body>
+
+<div class="box">
+    <h2>🧠 اختبار لغة بايثون – 10 أسئلة</h2>
+
+    <div id="score">النتيجة: 0</div>
+
+    <div class="question" id="questionText"></div>
+
+    <div id="options"></div>
+
+    <div id="feedback"></div>
+
+    <button id="nextBtn" onclick="nextQuestion()">السؤال التالي</button>
+
+    <div id="result"></div>
+</div>
+
+
+<script>
+const questions = [
+    { q: "ما نوع الناتج من type(5) ؟", options: ["int", "float", "string", "bool"], correct: 0 },
+    { q: "الكلمة المستخدمة لتعريف دالة في بايثون هي:", options: ["function", "def", "method", "fun"], correct: 1 },
+    { q: "ما ناتج len('Python') ؟", options: ["4", "5", "6", "7"], correct: 2 },
+    { q: "الصيغة الصحيحة للطباعة:", options: ["output('Hi')", "print('Hi')", "echo('Hi')", "say('Hi')"], correct: 1 },
+    { q: "نوع القيمة True هو:", options: ["string", "int", "bool", "float"], correct: 2 },
+    { q: "كيف نكتب قائمة؟", options: ["()", "[]", "{}", "<>"], correct: 1 },
+    { q: "كم مرة تعمل: range(3) ؟", options: ["1", "2", "3", "4"], correct: 2 },
+    { q: "ناتج 10 // 3 هو:", options: ["3.3", "3", "4", "1"], correct: 1 },
+    { q: "رمز المقارنة هو:", options: ["=", "==", "===", "<>"], correct: 1 },
+    { q: "أي مما يلي ليس نوع بيانات في بايثون؟", options: ["list", "set", "array", "tuple"], correct: 2 }
+];
+
+let index = 0;
+let score = 0;
+
+function loadQuestion() {
+    document.getElementById("nextBtn").style.display = "none";
+    document.getElementById("feedback").style.display = "none";
+
+    const q = questions[index];
+    document.getElementById("questionText").textContent = "سؤال " + (index + 1) + ": " + q.q;
+
+    let html = "";
+    q.options.forEach((opt, i) => {
+        html += `<div class="option" onclick="selectOption(${i})">${opt}</div>`;
+    });
+
+    document.getElementById("options").innerHTML = html;
+}
+
+function selectOption(i) {
+    const q = questions[index];
+    const feedback = document.getElementById("feedback");
+    const all = document.querySelectorAll(".option");
+
+    all.forEach(el => el.style.pointerEvents = "none");
+
+    if (i === q.correct) {
+        score++;
+        feedback.textContent = "✔ إجابة صحيحة";
+        feedback.style.background = "#c8ffce";
+        feedback.style.color = "#1b8a2c";
+    } else {
+        feedback.textContent = "❌ إجابة خاطئة";
+        feedback.style.background = "#ffcccc";
+        feedback.style.color = "#b30000";
+    }
+
+    document.getElementById("score").textContent = "النتيجة: " + score;
+    feedback.style.display = "block";
+
+    all.forEach((el, idx) => {
+        if (idx === q.correct) el.style.background = "#b6ffb6";
+        else if (idx === i) el.style.background = "#ffb6b6";
+    });
+
+    document.getElementById("nextBtn").style.display = "block";
+}
+
+function nextQuestion() {
+    index++;
+
+    if (index === questions.length) {
+        showResult();
+    } else {
+        loadQuestion();
+    }
+}
+
+function showResult() {
+    document.getElementById("questionText").style.display = "none";
+    document.getElementById("options").style.display = "none";
+    document.getElementById("nextBtn").style.display = "none";
+    document.getElementById("feedback").style.display = "none";
+
+    const result = document.getElementById("result");
+    result.style.display = "block";
+    result.textContent = "🎉 انتهى الاختبار! مجموعك: " + score + " من 10";
+}
+
+loadQuestion();
+</script>
+
+</body>
+</html>
